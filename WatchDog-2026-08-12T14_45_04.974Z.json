@@ -1,0 +1,292 @@
+[
+  {
+    "name": "WatchDog",
+    "variables": {},
+    "secrets": {},
+    "nodes": [
+      {
+        "id": "o2ci2a0sv6q6x60qcsg4gjav",
+        "position": {
+          "x": 585.66266954623,
+          "y": 184.73830796511277
+        },
+        "type": "action",
+        "width": 64,
+        "height": 64,
+        "data": {
+          "name": "function",
+          "label": "Function6",
+          "inputs": {
+            "input": {
+              "label": "Input"
+            }
+          },
+          "outputs": {
+            "success": {
+              "label": "Success"
+            },
+            "error": {
+              "label": "Error"
+            }
+          },
+          "description": "Executes custom JavaScript code on the input data.",
+          "showRunningStatus": true,
+          "parameters": {
+            "code": "const now = new Date();\n\n// Données reçues pendant la dernière heure\nconst oneHourAgo = new Date(now.getTime() - 60 * 60 * 1000);\n\nconst recentData = input.filter(item => {\n  if (!item.timestemp) return false;\n\n  const receivedAt = new Date(item.timestemp);\n\n  return receivedAt >= oneHourAgo && receivedAt <= now;\n});\n\nif (recentData.length > 0) {\n  return {\n    database_status: true,\n    data_received: true,\n    message: \"Les données ont bien été reçues pendant la dernière heure\",\n    count: recentData.length\n  };\n}\n\nreturn {\n  database_status: false,\n  data_received: false,\n  message: \"Aucune donnée reçue pendant la dernière heure\",\n  count: 0\n};"
+          },
+          "_morphing": false
+        },
+        "selected": false
+      },
+      {
+        "id": "dbxxly21zyrqpwnox4rvf6o0",
+        "position": {
+          "x": 180.61588077201054,
+          "y": 178.08548762907503
+        },
+        "type": "trigger",
+        "width": 64,
+        "height": 64,
+        "data": {
+          "name": "cron",
+          "label": "Cron1",
+          "inputs": {},
+          "outputs": {
+            "success": {
+              "label": "Success"
+            },
+            "error": {
+              "label": "Error"
+            }
+          },
+          "description": "Triggers workflow on a cron schedule.",
+          "showRunningStatus": true,
+          "parameters": {
+            "schedule": "0 * * * *"
+          },
+          "_morphing": false
+        },
+        "selected": false
+      },
+      {
+        "id": "owd0zq86bmuwssvhxj4mawad",
+        "position": {
+          "x": 406.46085170092886,
+          "y": 199.23579456302343
+        },
+        "type": "action",
+        "width": 64,
+        "height": 64,
+        "data": {
+          "name": "mongodb-action",
+          "label": "MongoDB Action1",
+          "inputs": {
+            "input": {
+              "label": "Input"
+            }
+          },
+          "outputs": {
+            "success": {
+              "label": "Success"
+            },
+            "error": {
+              "label": "Error"
+            }
+          },
+          "description": "Execute MongoDB operations — find, insert, update, delete, aggregate",
+          "showRunningStatus": true,
+          "parameters": {
+            "operation": "Find",
+            "uri": "YOUR CODE",
+            "database": "watchdog",
+            "collection": "watch"
+          },
+          "_morphing": false
+        },
+        "selected": false
+      },
+      {
+        "id": "zgaylwcboa15ursgb3z0d2hl",
+        "position": {
+          "x": 811.9209228712268,
+          "y": 221.0240294777268
+        },
+        "type": "utility",
+        "width": 64,
+        "height": 68,
+        "data": {
+          "name": "if-else",
+          "label": "If-Else2",
+          "inputs": {
+            "input": {
+              "label": "Input"
+            }
+          },
+          "outputs": {
+            "true": {
+              "label": "True"
+            },
+            "false": {
+              "label": "False"
+            },
+            "error": {
+              "label": "Error"
+            }
+          },
+          "description": "Executes different branches based on a condition",
+          "showRunningStatus": false,
+          "parameters": {
+            "condition": "input.database_status === false"
+          },
+          "_morphing": false
+        },
+        "selected": false
+      },
+      {
+        "id": "ymcizqlp9czz2ibh8rogbd1a",
+        "position": {
+          "x": 999.9751302982658,
+          "y": 235.0240294777268
+        },
+        "type": "action",
+        "width": 64,
+        "height": 64,
+        "data": {
+          "name": "slack-action",
+          "label": "Slack Action1",
+          "inputs": {
+            "input": {
+              "label": "Input"
+            }
+          },
+          "outputs": {
+            "success": {
+              "label": "Success"
+            },
+            "error": {
+              "label": "Error"
+            }
+          },
+          "description": "Perform Slack operations",
+          "showRunningStatus": true,
+          "parameters": {
+            "operation": "message",
+            "token": "YOUR CODE",
+            "messageOperation": "send",
+            "messageChannelId": "YOUR CODE",
+            "text": "🚨 ALERTE — Surveillance de la base de données  ⚠️ Aucune nouvelle donnée n'a été reçue dans la base de données au cours de la dernière heure.  📊 Statut : PROBLÈME ⏱️ Période surveillée : dernière heure 🗄️ Base de données : MongoDB  👉 Action recommandée : Vérifier le workflow, la source des données et la connexion à la base de données."
+          },
+          "_morphing": false
+        },
+        "selected": false
+      },
+      {
+        "id": "t5q1w6u6a1orq0kjsny1dze7",
+        "position": {
+          "x": 921.3645448113383,
+          "y": 397.8923508873354
+        },
+        "type": "display",
+        "width": 256,
+        "height": 100,
+        "dragHandle": ".drag-handle__custom",
+        "data": {
+          "name": "log",
+          "label": "Log1",
+          "inputs": {
+            "input": {
+              "label": "Input"
+            }
+          },
+          "outputs": {
+            "success": {
+              "label": "Success",
+              "isConnectable": false
+            }
+          },
+          "description": "Logs the input data to the console.",
+          "showRunningStatus": false,
+          "parameters": {},
+          "_morphing": false
+        },
+        "selected": false
+      }
+    ],
+    "connections": [
+      {
+        "source": "owd0zq86bmuwssvhxj4mawad",
+        "sourceHandle": "success",
+        "target": "o2ci2a0sv6q6x60qcsg4gjav",
+        "targetHandle": "input",
+        "type": "directed",
+        "id": "vzz9iqdoasq3hrlupu23qzrc",
+        "data": {
+          "isAnimated": false
+        }
+      },
+      {
+        "source": "o2ci2a0sv6q6x60qcsg4gjav",
+        "sourceHandle": "success",
+        "target": "zgaylwcboa15ursgb3z0d2hl",
+        "targetHandle": "input",
+        "type": "directed",
+        "id": "sw89tkeagghrx2hocw5le5a0",
+        "data": {
+          "isAnimated": false
+        }
+      },
+      {
+        "source": "zgaylwcboa15ursgb3z0d2hl",
+        "sourceHandle": "true",
+        "target": "ymcizqlp9czz2ibh8rogbd1a",
+        "targetHandle": "input",
+        "type": "directed",
+        "id": "tru4bwpkjwgdyaqsjikhucji",
+        "data": {
+          "isAnimated": false
+        }
+      },
+      {
+        "source": "zgaylwcboa15ursgb3z0d2hl",
+        "sourceHandle": "false",
+        "target": "t5q1w6u6a1orq0kjsny1dze7",
+        "targetHandle": "input",
+        "type": "directed",
+        "id": "e5hifcecs7a8fah5gshg30i9",
+        "data": {
+          "isAnimated": false
+        }
+      },
+      {
+        "source": "dbxxly21zyrqpwnox4rvf6o0",
+        "sourceHandle": "success",
+        "target": "owd0zq86bmuwssvhxj4mawad",
+        "targetHandle": "input",
+        "type": "directed",
+        "id": "ny32q3nqwv1k1dznji9u459y",
+        "data": {
+          "isAnimated": false
+        }
+      },
+      {
+        "source": "pvz1d924ljunghrks64z38h9",
+        "sourceHandle": "success",
+        "target": "owd0zq86bmuwssvhxj4mawad",
+        "targetHandle": "input",
+        "type": "directed",
+        "id": "xy-edge__pvz1d924ljunghrks64z38h9success-owd0zq86bmuwssvhxj4mawadinput",
+        "data": {
+          "isAnimated": false
+        }
+      }
+    ],
+    "status": "stopped",
+    "tracingEnabled": true,
+    "userId": "823e5104-c450-4efa-9cd0-02cc2b9f49f9",
+    "version": 1,
+    "createdAt": 1786534323233,
+    "updatedAt": 1786542245681,
+    "publishedNames": [],
+    "previousStatus": "running"
+  }
+]
